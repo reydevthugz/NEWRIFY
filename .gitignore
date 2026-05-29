@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Environment and secrets
+.env
+.env.*
+.kaggle/
+kaggle.json
+
+# Generated runtime data
+*.log
+app.log
+exports/
+reports/
+*.tmp
+*.bak
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Review folder (local quarantine; optional to ignore)
+_unused_review/
+
+# Database (uncomment only if you recreate DB on deploy)
+# ultimate_fake_news_app.db
+
+# Large Kaggle source CSVs (uncomment if you rely on fake_news_dataset.csv + models only)
+# Fake.csv
+# True.csv
