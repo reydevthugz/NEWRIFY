@@ -8,3 +8,5 @@ matplotlib
 reportlab
 newsapi-python
 kaggle
+mysql-connector-python
+python-dotenv

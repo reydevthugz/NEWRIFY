@@ -1,0 +1,1 @@
+"""NEWRIFY application package."""

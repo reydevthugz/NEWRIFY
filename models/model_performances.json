@@ -1,0 +1,35 @@
+{
+  "best_model": "logistic_regression",
+  "model_performances": {
+    "logistic_regression": {
+      "accuracy": 1.0,
+      "cv_mean": 1.0,
+      "cv_std": 0.0,
+      "name": "Logistic Regression"
+    },
+    "random_forest": {
+      "accuracy": 1.0,
+      "cv_mean": 1.0,
+      "cv_std": 0.0,
+      "name": "Random Forest"
+    },
+    "gradient_boosting": {
+      "accuracy": 1.0,
+      "cv_mean": 1.0,
+      "cv_std": 0.0,
+      "name": "Gradient Boosting"
+    },
+    "svm": {
+      "accuracy": 1.0,
+      "cv_mean": 1.0,
+      "cv_std": 0.0,
+      "name": "Support Vector Machine"
+    },
+    "naive_bayes": {
+      "accuracy": 1.0,
+      "cv_mean": 1.0,
+      "cv_std": 0.0,
+      "name": "Naive Bayes"
+    }
+  }
+}

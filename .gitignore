@@ -37,8 +37,11 @@ desktop.ini
 # Review folder (local quarantine; optional to ignore)
 _unused_review/
 
-# Database (uncomment only if you recreate DB on deploy)
-# ultimate_fake_news_app.db
+# Database (local SQLite — use database_backup/ for archives)
+*.db
+*.sqlite
+*.sqlite3
+database_backup/
 
 # Large Kaggle source CSVs (uncomment if you rely on fake_news_dataset.csv + models only)
 # Fake.csv
