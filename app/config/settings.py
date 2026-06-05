@@ -8,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 EXPORTS_DIR = BASE_DIR / "exports"
+# Trained ML artifacts (.pkl) — not Python domain models in app/models/
 MODEL_DIR = BASE_DIR / "models"
 DATASET_PATH = BASE_DIR / "fake_news_dataset.csv"
 FAKE_CSV = BASE_DIR / "Fake.csv"

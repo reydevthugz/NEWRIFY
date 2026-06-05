@@ -10,34 +10,21 @@ from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from app.config.database import get_connection
 from app.config.settings import EXPORTS_DIR
+from app.repositories.analysis_repository import AnalysisRepository
+
 
 class ExportService:
-    def __init__(self, db_manager=None):
-        self.db_manager = db_manager
-    
+    def __init__(self, analysis_repo=None):
+        self.analysis_repo = analysis_repo or AnalysisRepository()
+
     def export_analysis_history_pdf(self, user_id, filename=None):
         """Export user's analysis history to PDF with charts and comprehensive analysis"""
         try:
             if filename is None:
                 filename = f"analysis_history_{user_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-            
-            # Get user's analysis history
-            conn = get_connection()
-            cursor = conn.cursor()
-            cursor.execute("""
-                SELECT ah.text_content, ah.prediction_score, ah.prediction_label,
-                       ah.model_used, ah.source_url, ah.source_credibility,
-                       ah.analyzed_at, u.username
-                FROM analysis_history ah
-                JOIN users u ON ah.user_id = u.id
-                WHERE ah.user_id = %s
-                ORDER BY ah.analyzed_at DESC
-            """, (user_id,))
-            
-            history_data = cursor.fetchall()
-            conn.close()
+
+            history_data = self.analysis_repo.get_export_pdf_rows(user_id)
             
             if not history_data:
                 return False, "No analysis history found"
@@ -204,39 +191,7 @@ class ExportService:
             if filename is None:
                 filename = f"analysis_history_{user_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
             
-            # Get user's analysis history with additional details
-            conn = get_connection()
-            cursor = conn.cursor()
-            cursor.execute("""
-                SELECT
-                    ah.id,
-                    ah.text_content,
-                    ah.prediction_score,
-                    ah.prediction_label,
-                    ah.model_used,
-                    ah.source_url,
-                    ah.source_credibility,
-                    ah.analyzed_at,
-                    u.username,
-                    u.email,
-                    CASE
-                        WHEN ah.prediction_score >= 70 THEN 'High'
-                        WHEN ah.prediction_score >= 40 THEN 'Medium'
-                        ELSE 'Low'
-                    END as confidence_level,
-                    CASE
-                        WHEN ah.source_credibility >= 70 THEN 'High'
-                        WHEN ah.source_credibility >= 40 THEN 'Medium'
-                        ELSE 'Low'
-                    END as source_reliability
-                FROM analysis_history ah
-                JOIN users u ON ah.user_id = u.id
-                WHERE ah.user_id = %s
-                ORDER BY ah.analyzed_at DESC
-            """, (user_id,))
-            
-            history_data = cursor.fetchall()
-            conn.close()
+            history_data = self.analysis_repo.get_export_csv_rows(user_id)
             
             if not history_data:
                 return False, "No analysis history found"
@@ -308,20 +263,9 @@ class ExportService:
             if progress_callback:
                 progress_callback(10, "Preparing export...")
             
-            # Get analysis results
-            conn = get_connection()
-            cursor = conn.cursor()
+            result = self.analysis_repo.get_by_id_with_news(analysis_id)
             
             try:
-                cursor.execute("""
-                    SELECT a.*, u.username, n.title as news_title, n.url as news_url
-                    FROM analysis_history a
-                    LEFT JOIN users u ON a.user_id = u.id
-                    LEFT JOIN news_feeds n ON a.source_url = n.url
-                    WHERE a.id = %s
-                """, (analysis_id,))
-                result = cursor.fetchone()
-                
                 if not result:
                     if progress_callback:
                         progress_callback(0, "Analysis not found")
@@ -398,8 +342,6 @@ class ExportService:
                 if progress_callback:
                     progress_callback(0, f"Database error: {str(e)}")
                 return False, f"Database error: {str(e)}"
-            finally:
-                conn.close()
                 
         except Exception as e:
             if progress_callback:
@@ -412,20 +354,9 @@ class ExportService:
             if progress_callback:
                 progress_callback(10, "Preparing bulk export...")
             
-            # Get all analyses
-            conn = get_connection()
-            cursor = conn.cursor()
+            results = self.analysis_repo.get_all_with_news()
             
             try:
-                cursor.execute("""
-                    SELECT a.*, u.username, n.title as news_title, n.url as news_url
-                    FROM analysis_history a
-                    LEFT JOIN users u ON a.user_id = u.id
-                    LEFT JOIN news_feeds n ON a.source_url = n.url
-                    ORDER BY a.analyzed_at DESC
-                """)
-                results = cursor.fetchall()
-                
                 if not results:
                     if progress_callback:
                         progress_callback(0, "No analyses found")
@@ -514,12 +445,11 @@ class ExportService:
                 if progress_callback:
                     progress_callback(0, f"Database error: {str(e)}")
                 return False, f"Database error: {str(e)}"
-            finally:
-                conn.close()
                 
         except Exception as e:
             if progress_callback:
                 progress_callback(0, f"Export error: {str(e)}")
             return False, f"Export error: {str(e)}"
+
 
 ExportManager = ExportService

@@ -95,3 +95,38 @@ class AnalysisRepository:
             return cursor.fetchall()
         finally:
             conn.close()
+
+    def get_by_id_with_news(self, analysis_id):
+        conn = get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT a.*, u.username, n.title as news_title, n.url as news_url
+                FROM analysis_history a
+                LEFT JOIN users u ON a.user_id = u.id
+                LEFT JOIN news_feeds n ON a.source_url = n.url
+                WHERE a.id = %s
+                """,
+                (analysis_id,),
+            )
+            return cursor.fetchone()
+        finally:
+            conn.close()
+
+    def get_all_with_news(self):
+        conn = get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT a.*, u.username, n.title as news_title, n.url as news_url
+                FROM analysis_history a
+                LEFT JOIN users u ON a.user_id = u.id
+                LEFT JOIN news_feeds n ON a.source_url = n.url
+                ORDER BY a.analyzed_at DESC
+                """
+            )
+            return cursor.fetchall()
+        finally:
+            conn.close()

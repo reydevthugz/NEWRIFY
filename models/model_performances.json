@@ -9,14 +9,14 @@
     },
     "random_forest": {
       "accuracy": 1.0,
-      "cv_mean": 1.0,
-      "cv_std": 0.0,
+      "cv_mean": 0.975,
+      "cv_std": 0.049999999999999996,
       "name": "Random Forest"
     },
     "gradient_boosting": {
       "accuracy": 1.0,
-      "cv_mean": 1.0,
-      "cv_std": 0.0,
+      "cv_mean": 0.975,
+      "cv_std": 0.049999999999999996,
       "name": "Gradient Boosting"
     },
     "svm": {
